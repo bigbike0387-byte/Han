@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+<script src="storage.js"></script>
+</head>
+<body>
+
+<h2>ครัว</h2>
+
+<div id="orders"></div>
+
+<h3>แชท</h3>
+<input id="msg"><button onclick="send()">ส่ง</button>
+<div id="chat"></div>
+
+<script>
+
+function load(){
+  let o=getData("orders");
+  let html="";
+  o.sort((a,b)=>a.createdAt-b.createdAt).forEach(x=>{
+    html+=`<div class="card ${x.status}">
+      โต๊ะ ${x.table} - ${x.items[0].name} (${x.status})
+      <br>
+      <button onclick="setS('${x.id}','cooking')">cooking</button>
+      <button onclick="setS('${x.id}','ready')">ready</button>
+      <button onclick="setS('${x.id}','served')">served</button>
+    </div>`;
+  });
+  orders.innerHTML=html;
+}
+
+function setS(id,s){
+  let o=getData("orders");
+  o=o.map(x=>{
+    if(x.id==id){x.status=s}
+    return x;
+  });
+  setData("orders",o);
+  notify("status","ออเดอร์ "+id+" -> "+s);
+}
+
+// chat
+function send(){
+  let m=getData("messages");
+  m.push({
+    id:Date.now(),
+    table:"all",
+    sender:"staff",
+    text:msg.value,
+    time:Date.now()
+  });
+  setData("messages",m);
+  msg.value="";
+}
+
+function loadChat(){
+  let m=getData("messages");
+  let html="";
+  m.forEach(x=>html+=`<div>${x.sender}: ${x.text}</div>`);
+  chat.innerHTML=html;
+}
+
+autoSync(()=>{load();loadChat()});
+</script>
+</body>
+</html>

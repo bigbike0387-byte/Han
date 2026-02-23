@@ -1,0 +1,33 @@
+
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>Login</title></head>
+<body>
+<h2>Login ครัวรีเทิน</h2>
+
+<input id="u" placeholder="user"><br><br>
+<input id="p" type="password" placeholder="pass"><br><br>
+<button onclick="go()">Login</button>
+
+<script>
+const acc={
+  customer:{u:"table5",p:"1234"},
+  staff:{u:"chef",p:"9999"},
+  owner:{u:"admin",p:"0000"}
+}
+
+function go(){
+  let u=document.getElementById("u").value;
+  let p=document.getElementById("p").value;
+
+  if(u==acc.customer.u && p==acc.customer.p){
+    location="customer.html?table=5";
+  }else if(u==acc.staff.u && p==acc.staff.p){
+    location="staff.html";
+  }else if(u==acc.owner.u && p==acc.owner.p){
+    location="owner.html";
+  }else alert("ผิด");
+}
+</script>
+</body>
+</html>

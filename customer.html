@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+<script src="storage.js"></script>
+</head>
+<body>
+
+<h2>ลูกค้า</h2>
+
+<button onclick="order('ข้าวผัด')">ข้าวผัด</button>
+<button onclick="order('ต้มยำ')">ต้มยำ</button>
+<button onclick="callStaff()">เรียกพนักงาน</button>
+
+<h3>ออเดอร์</h3>
+<div id="orders"></div>
+
+<h3>แชท</h3>
+<input id="msg"><button onclick="send()">ส่ง</button>
+<div id="chat"></div>
+
+<script>
+const table=new URLSearchParams(location.search).get("table")||1;
+
+function order(name){
+  let o=getData("orders");
+
+  let newO={
+    id:"ORD"+Date.now(),
+    table,
+    items:[{name,qty:1,note:"",status:"waiting"}],
+    status:"waiting",
+    createdAt:Date.now(),
+    paid:false
+  };
+
+  o.push(newO);
+  setData("orders",o);
+
+  notify("order","โต๊ะ "+table+" สั่ง "+name);
+}
+
+function callStaff(){
+  notify("call","โต๊ะ "+table+" เรียกพนักงาน");
+}
+
+function loadOrders(){
+  let o=getData("orders").filter(x=>x.table==table);
+  let html="";
+  o.forEach(x=>{
+    html+=`<div class="card ${x.status}">
+      ${x.items[0].name} - ${x.status}
+      <button onclick="pay('${x.id}')">จ่าย</button>
+    </div>`;
+  });
+  document.getElementById("orders").innerHTML=html;
+}
+
+function pay(id){
+  let o=getData("orders");
+  o=o.map(x=>{
+    if(x.id==id){x.paid=true;x.status="paid"}
+    return x;
+  });
+  setData("orders",o);
+  notify("pay","โต๊ะ "+table+" จ่ายเงิน");
+}
+
+// chat
+function send(){
+  let m=getData("messages");
+  m.push({
+    id:Date.now(),
+    table,
+    sender:"customer",
+    text:msg.value,
+    time:Date.now()
+  });
+  setData("messages",m);
+  msg.value="";
+}
+
+function loadChat(){
+  let m=getData("messages").filter(x=>x.table==table);
+  let html="";
+  m.forEach(x=>html+=`<div>${x.sender}: ${x.text}</div>`);
+  document.getElementById("chat").innerHTML=html;
+}
+
+autoSync(()=>{loadOrders();loadChat()});
+</script>
+</body>
+</html>

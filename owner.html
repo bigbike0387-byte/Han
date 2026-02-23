@@ -1,0 +1,43 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+<script src="storage.js"></script>
+</head>
+<body>
+
+<h2>Owner Dashboard</h2>
+
+<div class="card">ยอดขาย: <span id="total"></span></div>
+<div class="card">ออเดอร์: <span id="count"></span></div>
+
+<h3>Notification</h3>
+<div id="noti"></div>
+
+<script>
+
+function load(){
+  let o=getData("orders");
+
+  let total=0;
+  o.forEach(x=>{
+    if(x.paid) total+=50;
+  });
+
+  totalEl.innerText=total;
+  count.innerText=o.length;
+
+  let n=getData("notifications");
+  let html="";
+  n.slice().reverse().forEach(x=>{
+    html+=`<div>${x.message}</div>`;
+  });
+  noti.innerHTML=html;
+}
+
+autoSync(load);
+</script>
+</body>
+</html>
